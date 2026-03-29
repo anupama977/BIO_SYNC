@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Bio Sync Study Lab | Breathing Session History & Insights</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=Raleway:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <style>
+        :root { --line: rgba(133, 34, 43, 0.34); --text: #f0d5c1; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: "Cormorant Garamond", "Georgia", serif; background: radial-gradient(circle at 30% 10%, rgba(101, 19, 27, 0.28), transparent 48%), linear-gradient(135deg, #050102 0%, #110204 28%, #190306 58%, #080102 100%); background-attachment: fixed; color: var(--text); min-height: 100vh; }
+        a { color: inherit; text-decoration: none; }
+        .site-header { width: min(1120px, calc(100% - 32px)); margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px 0 12px; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+        .logo-container { display: flex; align-items: center; gap: 15px; }
+        .logo-image { width: 55px; height: 55px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(168, 71, 57, 0.62); box-shadow: 0 0 15px rgba(110, 24, 24, 0.5); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .logo-image:hover { transform: scale(1.05); box-shadow: 0 0 25px rgba(133, 35, 29, 0.78); }
+        .site-header h1 { margin: 0; font-size: 1.6rem; font-weight: 800; font-family: "Cinzel Decorative", "Georgia", serif; color: #e3c3a8; text-shadow: 0 0 20px rgba(122, 34, 28, 0.42), 0 2px 4px rgba(0, 0, 0, 0.5); letter-spacing: -0.5px; }
+        .nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
+        .nav-tab { padding: 8px 20px; border-radius: 999px; font-weight: 600; font-family: "Raleway", "Segoe UI", sans-serif; font-size: 0.85rem; letter-spacing: 0.5px; transition: all 0.25s; background: rgba(52, 10, 14, 0.74); border: 1px solid rgba(117, 34, 36, 0.55); color: #ebcfb8; backdrop-filter: blur(4px); cursor: pointer; }
+        .nav-tab:hover { background: #5e0f14; border-color: #a84b46; color: white; }
+        .nav-tab.active { background: linear-gradient(135deg, #551015, #6c181b); border-color: #bb7662; color: #fff0e4; box-shadow: 0 0 16px rgba(117, 33, 29, 0.48); }
+        .page-shell { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 32px 0 60px; }
+        .live-indicator { display: inline-flex; align-items: center; gap: 8px; background: rgba(227, 54, 54, 0.2); padding: 4px 12px; border-radius: 20px; font-size: 0.7rem; font-family: "Raleway", sans-serif; margin-left: 12px; }
+        .live-dot { width: 8px; height: 8px; background-color: #e32636; border-radius: 50%; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.2); } }
+        .insights-card { background: linear-gradient(135deg, rgba(36, 7, 10, 0.88), rgba(20, 3, 6, 0.94)); border-left: 5px solid #a84b46; padding: 24px 28px; border-radius: 24px; margin-bottom: 32px; backdrop-filter: blur(8px); }
+        .insights-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+        .status-pill { margin: 0; text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.7rem; font-family: "Raleway", sans-serif; font-weight: 700; color: #cda189; }
+        .stress-meter { background: rgba(12, 2, 4, 0.7); border-radius: 20px; padding: 16px; margin: 16px 0; border: 1px solid rgba(150, 45, 60, 0.4); }
+        .stress-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-family: "Raleway", sans-serif; }
+        .stress-level { font-size: 1.2rem; font-weight: bold; font-family: "Cinzel Decorative", serif; }
+        .stress-bar-container { width: 100%; height: 12px; background: rgba(80, 20, 30, 0.5); border-radius: 20px; overflow: hidden; margin: 10px 0; }
+        .stress-bar { height: 100%; width: 0%; border-radius: 20px; transition: width 0.5s ease; }
+        .stress-low { background: linear-gradient(90deg, #2ecc71, #27ae60); }
+        .stress-moderate { background: linear-gradient(90deg, #f39c12, #e67e22); }
+        .stress-high { background: linear-gradient(90deg, #e74c3c, #c0392b); }
+        .stress-trend { font-size: 0.8rem; margin-top: 8px; padding: 6px 12px; background: rgba(30, 8, 12, 0.5); border-radius: 12px; font-family: "Raleway", sans-serif; }
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+        .stat-box { background: rgba(12, 2, 4, 0.7); border: 1px solid rgba(150, 45, 60, 0.4); border-radius: 20px; padding: 16px; text-align: center; transition: transform 0.2s ease; }
+        .stat-box:hover { transform: translateY(-2px); border-color: #c41e3a; }
+        .stat-label { font-size: 0.7rem; font-family: "Raleway", sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: #c08898; margin-bottom: 8px; }
+        .stat-value { font-size: 2rem; font-weight: 800; font-family: "Cinzel Decorative", serif; color: #e06a7a; }
+        .trend-section { background: rgba(80, 20, 30, 0.35); border-radius: 18px; padding: 16px 20px; margin: 20px 0; font-size: 1rem; }
+        .trend-section p { margin: 8px 0; }
+        .recommendations { background: rgba(100, 25, 35, 0.45); padding: 16px 20px; border-radius: 18px; margin-top: 20px; border: 1px solid rgba(180, 55, 75, 0.5); }
+        .recommendations h4 { color: #e07a8a; margin-bottom: 12px; font-family: "Cinzel Decorative", serif; font-size: 1.1rem; }
+        .recommendations ul { margin: 0; padding-left: 20px; color: #d0a0ac; line-height: 1.7; }
+        .history-card { background: rgba(20, 3, 5, 0.88); border: 1px solid rgba(150, 45, 60, 0.35); border-radius: 26px; padding: 24px; backdrop-filter: blur(12px); }
+        .card-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 20px; }
+        .card-header h3 { color: #ec7a8a; font-size: 1.3rem; font-family: "Cinzel Decorative", serif; display: flex; align-items: center; gap: 8px; }
+        .action-buttons { display: flex; gap: 12px; flex-wrap: wrap; }
+        .secondary-btn, .danger-btn { border: none; border-radius: 999px; padding: 8px 18px; font-weight: 600; font-family: "Raleway", sans-serif; font-size: 0.8rem; cursor: pointer; transition: all 0.2s ease; }
+        .secondary-btn { background: rgba(40, 8, 12, 0.7); color: var(--text); border: 1px solid rgba(180, 60, 80, 0.5); }
+        .secondary-btn:hover { background: rgba(90, 20, 30, 0.8); }
+        .danger-btn { background: rgba(100, 20, 30, 0.6); color: #ffa0b0; border: 1px solid rgba(200, 70, 90, 0.6); }
+        .danger-btn:hover { background: rgba(140, 30, 45, 0.8); }
+        .session-table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+        .session-table th, .session-table td { border-bottom: 1px solid rgba(150, 50, 70, 0.4); padding: 14px 12px; text-align: left; color: #e0b0b8; font-size: 0.95rem; }
+        .session-table th { color: #e07888; font-weight: 700; letter-spacing: 0.5px; font-family: "Raleway", sans-serif; font-size: 0.8rem; text-transform: uppercase; }
+        .state-tag { border-radius: 999px; padding: 4px 12px; font-size: 0.72rem; font-weight: 700; font-family: "Raleway", sans-serif; display: inline-block; text-align: center; }
+        .state-tag.complete { background: rgba(140, 30, 45, 0.5); color: #ffb0bc; border: 1px solid rgba(200, 70, 90, 0.5); }
+        .state-tag.partial { background: rgba(70, 15, 25, 0.6); color: #e0a0ac; }
+        .stress-badge { padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; font-family: "Raleway", sans-serif; display: inline-block; }
+        .stress-badge.low { background: rgba(46, 204, 113, 0.3); color: #2ecc71; }
+        .stress-badge.moderate { background: rgba(243, 156, 18, 0.3); color: #f39c12; }
+        .stress-badge.high { background: rgba(231, 76, 60, 0.3); color: #e74c3c; }
+        .delete-btn { background: transparent; border: 1px solid rgba(200, 70, 90, 0.6); padding: 4px 12px; font-size: 0.7rem; font-family: "Raleway", sans-serif; color: #e06a7a; border-radius: 30px; cursor: pointer; transition: all 0.2s; }
+        .delete-btn:hover { background: rgba(160, 40, 55, 0.4); transform: scale(1.05); }
+        .empty-state { text-align: center; padding: 48px 24px; color: #c08898; font-style: italic; font-size: 1.1rem; }
+        .progress-bar { margin: 12px 0; width: 100%; height: 8px; border-radius: 999px; background: rgba(80, 20, 30, 0.5); overflow: hidden; }
+        .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #9a1a2a, #d42a42); transition: width 0.3s ease; box-shadow: 0 0 6px #e05a6a; }
+        .notification-toast { position: fixed; bottom: 20px; right: 20px; background: rgba(30, 8, 12, 0.95); border-left: 4px solid #c41e3a; padding: 12px 20px; border-radius: 12px; backdrop-filter: blur(8px); transform: translateX(400px); transition: transform 0.3s ease; z-index: 1000; font-size: 0.85rem; font-family: "Raleway", sans-serif; }
+        .notification-toast.show { transform: translateX(0); }
+        .muted { font-family: "Raleway", sans-serif; color: #dbb0b8; }
+        @media (max-width: 700px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } .site-header h1 { font-size: 1rem; } .logo-image { width: 40px; height: 40px; } .session-table th, .session-table td { padding: 8px 4px; font-size: 0.7rem; } .action-buttons { margin-top: 10px; } .logo-container { gap: 10px; } }
+        button:active { transform: scale(0.96); }
+    </style>
+</head>
+<body>
+<header class="site-header">
+    <div class="logo-container">
+        <img class="logo-image" src="{{ url_for('static', filename='img/logo.jpeg') }}" alt="Bio Sync Study Lab Logo">
+        <h1 id="history-site-title">BIO SYNC STUDY LAB</h1>
+    </div>
+    <div class="nav-links">
+        <a href="{{ url_for('home') }}" class="nav-tab" data-i18n="nav.home">Home</a>
+        <a href="{{ url_for('dashboard') }}" class="nav-tab" data-i18n="nav.dashboard">Dashboard</a>
+        <a href="{{ url_for('calibrate') }}" class="nav-tab" data-i18n="nav.calibrate">Calibrate</a>
+        <a href="{{ url_for('breathing') }}" class="nav-tab" data-i18n="nav.recovery">Recovery</a>
+        <a href="{{ url_for('planner') }}" class="nav-tab" data-i18n="nav.planner">Planner</a>
+        <a href="{{ url_for('history') }}" class="nav-tab active" data-i18n="nav.history">History</a>
+    </div>
+</header>
+<main class="page-shell">
+    <div class="insights-card" id="insightsCard">
+        <div class="insights-header">
+            <span class="status-pill">BREATHING TREND ANALYSIS</span>
+            <div class="live-indicator"><span class="live-dot"></span><span>Live Updates</span></div>
+        </div>
+        <div id="insightsContent"><div class="empty-state">Loading insights...</div></div>
+    </div>
+    <div class="history-card">
+        <div class="card-header">
+            <h3>Breathing Session History <span id="sessionCount" style="font-size: 0.9rem; color: #e06a7a;"></span></h3>
+            <div class="action-buttons">
+                <button class="secondary-btn" id="exportBtn">Export CSV</button>
+                <button class="danger-btn" id="clearAllBtn">Clear All</button>
+                <button class="secondary-btn" id="refreshBtn">Refresh</button>
+            </div>
+        </div>
+        <p class="muted" style="margin-bottom: 16px;">All recorded 4-7-8 breathing recovery sessions with stress level analysis</p>
+        <div id="historyContainer"><div class="empty-state">No breathing sessions recorded yet. Complete a recovery session to see your progress.</div></div>
+    </div>
+</main>
+<div id="notificationToast" class="notification-toast">New breathing session recorded!</div>
+<script src="{{ url_for('static', filename='js/lang.js') }}"></script>
+<script>
+    const STORAGE_KEY = 'neuro_breathing_sessions';
+    let sessionHistory = [];
+    function calculateStressLevel(cyclesCompleted, durationSec) { if (cyclesCompleted >= 4) { const avgTimePerCycle = durationSec / cyclesCompleted; if (avgTimePerCycle <= 21 && avgTimePerCycle >= 18) return { level: 'low', score: 25, description: 'Optimal relaxation achieved' }; if (avgTimePerCycle < 25) return { level: 'low', score: 30, description: 'Good stress reduction' }; return { level: 'low-moderate', score: 40, description: 'Moderate stress relief' }; } if (cyclesCompleted === 3) return { level: 'moderate', score: 55, description: 'Partial stress reduction' }; if (cyclesCompleted === 2) return { level: 'moderate-high', score: 70, description: 'Mild stress relief achieved' }; if (cyclesCompleted === 1) return { level: 'high', score: 85, description: 'Minimal stress reduction' }; return { level: 'high', score: 95, description: 'Session incomplete' }; }
+    function getStressBadge(stress) { if (stress.level === 'low' || stress.level === 'low-moderate') return '<span class="stress-badge low">Low Stress</span>'; if (stress.level === 'moderate' || stress.level === 'moderate-high') return '<span class="stress-badge moderate">Moderate Stress</span>'; return '<span class="stress-badge high">High Stress</span>'; }
+    function calculateStressTrend() { if (sessionHistory.length < 2) return null; const recent = sessionHistory.slice(0, 3); const avgStressRecent = recent.reduce((sum, s) => sum + calculateStressLevel(s.cyclesCompleted, s.durationSec).score, 0) / recent.length; const older = sessionHistory.slice(-3); const avgStressOlder = older.reduce((sum, s) => sum + calculateStressLevel(s.cyclesCompleted, s.durationSec).score, 0) / older.length; const improvement = avgStressOlder - avgStressRecent; if (improvement > 15) return { direction: 'down', message: 'Stress levels are decreasing! Your practice is working.', improvement: true }; if (improvement > 5) return { direction: 'down', message: 'Slight stress reduction noticed. Keep going!', improvement: true }; if (improvement < -15) return { direction: 'up', message: 'Stress levels increasing. Try to complete full 4 cycles.', improvement: false }; if (improvement < -5) return { direction: 'up', message: 'Mild stress increase. Focus on deeper exhales.', improvement: false }; return { direction: 'stable', message: 'Stress levels stable. Consistency is key!', improvement: null }; }
+    function loadHistory() { const stored = localStorage.getItem(STORAGE_KEY); if (stored) { try { const parsed = JSON.parse(stored); sessionHistory = Array.isArray(parsed) ? parsed : []; } catch(e) { sessionHistory = []; } } else { const now = new Date(); sessionHistory = [{ id: 1, timestamp: new Date(now - 2*86400000).toLocaleString(), iso: new Date(now - 2*86400000).toISOString(), cyclesCompleted: 4, durationSec: 74, date: new Date(now - 2*86400000).toDateString() }, { id: 2, timestamp: new Date(now - 5*86400000).toLocaleString(), iso: new Date(now - 5*86400000).toISOString(), cyclesCompleted: 3, durationSec: 58, date: new Date(now - 5*86400000).toDateString() }, { id: 3, timestamp: new Date(now - 7*86400000).toLocaleString(), iso: new Date(now - 7*86400000).toISOString(), cyclesCompleted: 2, durationSec: 39, date: new Date(now - 7*86400000).toDateString() }, { id: 4, timestamp: new Date(now - 1*86400000).toLocaleString(), iso: new Date(now - 1*86400000).toISOString(), cyclesCompleted: 4, durationSec: 72, date: new Date(now - 1*86400000).toDateString() }]; saveHistory(); } renderAll(); }
+    function saveHistory() { localStorage.setItem(STORAGE_KEY, JSON.stringify(sessionHistory)); }
+    function analyzeProgress() { if (sessionHistory.length === 0) return { hasData: false, message: "No breathing sessions recorded yet. Complete your first 4-7-8 recovery session to get personalized insights." }; const sorted = [...sessionHistory].sort((a, b) => new Date(a.iso) - new Date(b.iso)); const latest = sorted[sorted.length - 1]; const previous = sorted.length >= 2 ? sorted[sorted.length - 2] : null; const first = sorted[0]; const totalSessions = sessionHistory.length; const completedFullCycles = sessionHistory.filter(s => s.cyclesCompleted >= 4).length; const completionRate = (completedFullCycles / totalSessions) * 100; const avgCycles = (sessionHistory.reduce((sum, s) => sum + s.cyclesCompleted, 0) / totalSessions).toFixed(1); const latestStress = calculateStressLevel(latest.cyclesCompleted, latest.durationSec); let trendMessage = previous ? (calculateStressLevel(previous.cyclesCompleted, previous.durationSec).score > latestStress.score ? `Stress decreasing. Your latest session shows ${latestStress.level} stress.` : 'Stress slightly higher. Try completing all 4 cycles next time.') : `Great start. Current stress level: ${latestStress.level}.`; let efficiencyNote = ''; if (sorted.length >= 2 && previous) { const latestEfficiency = latest.durationSec / latest.cyclesCompleted; const prevEfficiency = previous.durationSec / previous.cyclesCompleted; if (latestEfficiency < prevEfficiency) efficiencyNote = `Your breathing efficiency improved: ${latestEfficiency.toFixed(1)}s/cycle.`; else if (latestEfficiency > prevEfficiency) efficiencyNote = `Take your time: slower, deeper breaths can improve stress relief (${latestEfficiency.toFixed(1)}s/cycle).`; } let recommendations = []; if (latestStress.level === 'high' || latestStress.level === 'moderate-high') { recommendations.push("High stress detected. Aim to complete all 4 cycles next session for maximum relaxation."); recommendations.push("Find a quiet space, dim the lights, and focus on longer exhales."); } else if (latestStress.level === 'moderate') { recommendations.push("Moderate stress. Consistent practice will help lower it further."); recommendations.push("Try adding a second daily session for deeper recovery."); } else { recommendations.push("Great stress management. Your breathing practice is effective."); recommendations.push("Consider exploring advanced techniques like box breathing."); } if (completionRate < 50) recommendations.push("Complete full 4 cycles more often for optimal vagal tone activation."); const stressTrend = calculateStressTrend(); if (stressTrend && stressTrend.improvement) recommendations.unshift(stressTrend.message); const oneWeekAgo = new Date(Date.now() - 7 * 86400000); const weeklySessions = sessionHistory.filter(s => new Date(s.iso) > oneWeekAgo).length; const totalDuration = Math.floor(sessionHistory.reduce((sum, s) => sum + (s.durationSec || 0), 0) / 60); return { hasData: true, totalSessions, completedFullCycles, completionRate: completionRate.toFixed(1), avgCycles, weeklySessions, latestCycles: latest.cyclesCompleted, latestStress, trendMessage, efficiencyNote, recommendations, firstSessionDate: first.timestamp.split(',')[0], latestSessionDate: latest.timestamp.split(',')[0], totalDuration }; }
+    function renderInsights() { const container = document.getElementById('insightsContent'); const analysis = analyzeProgress(); if (!analysis.hasData) { container.innerHTML = `<div class="empty-state" style="padding: 32px;"><p style="margin-top: 12px;">${analysis.message}</p><a class="secondary-btn" href="{{ url_for('breathing') }}" style="margin-top: 16px; display: inline-block;">Start First Breathing Session</a></div>`; return; } const stress = analysis.latestStress; let stressBarClass = 'stress-low'; if (stress.level === 'moderate' || stress.level === 'moderate-high') stressBarClass = 'stress-moderate'; else if (stress.level === 'high') stressBarClass = 'stress-high'; container.innerHTML = `<div class="stats-grid"><div class="stat-box"><div class="stat-label">Total Sessions</div><div class="stat-value">${analysis.totalSessions}</div></div><div class="stat-box"><div class="stat-label">Full 4-Cycle</div><div class="stat-value">${analysis.completedFullCycles}</div></div><div class="stat-box"><div class="stat-label">Completion Rate</div><div class="stat-value">${analysis.completionRate}%</div></div><div class="stat-box"><div class="stat-label">Avg Cycles/Session</div><div class="stat-value">${analysis.avgCycles}</div></div></div><div class="stress-meter"><div class="stress-title"><span>Current Stress Level</span><span class="stress-level">${stress.level}</span></div><div class="stress-bar-container"><div class="stress-bar ${stressBarClass}" style="width: ${stress.score}%;"></div></div><div class="stress-trend">${stress.description}</div></div><div class="progress-bar"><div class="progress-fill" style="width: ${analysis.completionRate}%;"></div></div><div class="trend-section"><p><strong>Latest Session:</strong> ${analysis.latestCycles} cycles (${analysis.latestSessionDate})</p><p><strong>Trend:</strong> ${analysis.trendMessage}</p>${analysis.efficiencyNote ? `<p><strong>Efficiency:</strong> ${analysis.efficiencyNote}</p>` : ''}<p><strong>Weekly Sessions:</strong> ${analysis.weeklySessions} this week</p><p><strong>Total Practice Time:</strong> ${analysis.totalDuration} minutes</p></div><div class="recommendations"><h4>Personalized Recommendations</h4><ul>${analysis.recommendations.map(rec => `<li>${rec}</li>`).join('')}</ul></div><div class="muted" style="margin-top: 16px; font-size: 0.7rem; text-align: center;">First session: ${analysis.firstSessionDate} → Latest: ${analysis.latestSessionDate}</div>`; }
+    function renderHistoryTable() { const container = document.getElementById('historyContainer'); const sessionCountSpan = document.getElementById('sessionCount'); if (!container) return; if (sessionHistory.length === 0) { container.innerHTML = `<div class="empty-state">No breathing sessions recorded. Start a recovery session to track progress.</div>`; if (sessionCountSpan) sessionCountSpan.innerText = ''; return; } if (sessionCountSpan) sessionCountSpan.innerText = `(${sessionHistory.length} sessions)`; const table = document.createElement('table'); table.className = 'session-table'; table.innerHTML = `<thead><tr><th>Date & Time</th><th>Cycles</th><th>Duration</th><th>Stress Level</th><th>Action</th></tr></thead><tbody id="history-tbody"></tbody>`; const tbody = table.querySelector('#history-tbody'); sessionHistory.slice(0, 30).forEach(item => { const row = tbody.insertRow(); row.insertCell(0).innerText = item.timestamp; const cycles = item.cyclesCompleted || 0; const cyclesCell = row.insertCell(1); cyclesCell.innerHTML = `<span class="state-tag ${cycles >= 4 ? 'complete' : 'partial'}">${cycles} cycle${cycles !== 1 ? 's' : ''}</span>`; const duration = item.durationSec || 0; row.insertCell(2).innerText = duration ? `${Math.floor(duration / 60)}m ${duration % 60}s` : '—'; const stress = calculateStressLevel(cycles, duration); const stressCell = row.insertCell(3); stressCell.innerHTML = getStressBadge(stress); const actionCell = row.insertCell(4); const delBtn = document.createElement('button'); delBtn.innerText = 'Delete'; delBtn.className = 'delete-btn'; delBtn.onclick = () => { if (confirm('Delete this session?')) { sessionHistory = sessionHistory.filter(h => h.id !== item.id); saveHistory(); renderAll(); } }; actionCell.appendChild(delBtn); }); container.innerHTML = ''; container.appendChild(table); }
+    function exportCSV() { if (sessionHistory.length === 0) { alert('No sessions to export.'); return; } const headers = ['Date', 'Timestamp', 'Cycles Completed', 'Duration (seconds)', 'Stress Level', 'Stress Score', 'Stress Description']; const rows = sessionHistory.map(s => { const stress = calculateStressLevel(s.cyclesCompleted, s.durationSec); return [new Date(s.iso).toLocaleDateString(), s.timestamp, s.cyclesCompleted, s.durationSec || '', stress.level, stress.score, stress.description]; }); const csvContent = [headers, ...rows].map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n'); const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' }); const link = document.createElement('a'); const url = URL.createObjectURL(blob); link.href = url; link.setAttribute('download', `breathing_sessions_${new Date().toISOString().slice(0,10)}.csv`); document.body.appendChild(link); link.click(); document.body.removeChild(link); URL.revokeObjectURL(url); }
+    function clearAllHistory() { if (confirm('Delete ALL breathing sessions? This action cannot be undone.')) { sessionHistory = []; saveHistory(); renderAll(); } }
+    function renderAll() { renderInsights(); renderHistoryTable(); }
+    function startRealTimeMonitoring() { window.addEventListener('storage', (e) => { if (e.key === STORAGE_KEY) loadHistory(); }); setInterval(() => { const stored = localStorage.getItem(STORAGE_KEY); if (stored) { try { const parsed = JSON.parse(stored); if (JSON.stringify(parsed) !== JSON.stringify(sessionHistory)) loadHistory(); } catch(e) {} } }, 2000); }
+    document.getElementById('exportBtn')?.addEventListener('click', exportCSV); document.getElementById('clearAllBtn')?.addEventListener('click', clearAllHistory); document.getElementById('refreshBtn')?.addEventListener('click', () => loadHistory());
+    window.BioSyncLang.applyPageTranslations({
+        "nav.home": { hi: "होम" },
+        "nav.dashboard": { hi: "डैशबोर्ड" },
+        "nav.calibrate": { hi: "कैलिब्रेट" },
+        "nav.recovery": { hi: "रिकवरी" },
+        "nav.planner": { hi: "प्लानर" },
+        "nav.history": { hi: "इतिहास" }
+    });
+    if (window.BioSyncLang.getLang() === 'hi') {
+        document.documentElement.lang = 'hi';
+        document.getElementById('history-site-title').textContent = 'बायो सिंक स्टडी लैब';
+        window.BioSyncLang.applySelectorTranslations({
+            "title": "बायो सिंक स्टडी लैब | ब्रीदिंग सेशन इतिहास और इनसाइट्स",
+            ".status-pill": "ब्रीदिंग ट्रेंड विश्लेषण",
+            ".live-indicator span:last-child": "लाइव अपडेट",
+            ".card-header h3": "ब्रीदिंग सेशन इतिहास",
+            "#exportBtn": "सीएसवी एक्सपोर्ट करें",
+            "#clearAllBtn": "सब हटाएँ",
+            "#refreshBtn": "रीफ्रेश",
+            ".muted": "सभी रिकॉर्ड किए गए 4-7-8 ब्रीदिंग रिकवरी सेशन और स्ट्रेस लेवल विश्लेषण"
+        });
+    }
+    loadHistory(); startRealTimeMonitoring(); document.addEventListener('visibilitychange', () => { if (!document.hidden) loadHistory(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bio Sync Study Lab | Home</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cormorant+Garamond:wght@300;400;500;600;700&family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root{--line:rgba(133,34,43,.34);--text:#f0d5c1;--muted:#bf9386;--accent:#a84b46;--accent2:#6c181b}
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:"Cormorant Garamond","Georgia",serif;background:radial-gradient(circle at 30% 10%,rgba(101,19,27,.28),transparent 48%),linear-gradient(135deg,#050102 0%,#110204 28%,#190306 58%,#080102 100%);color:var(--text);min-height:100vh}
+        a{text-decoration:none;color:inherit}
+        .site-header{width:min(1120px,calc(100% - 32px));margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 0 12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+        .logo-container{display:flex;align-items:center;gap:15px}.logo-image{width:55px;height:55px;border-radius:50%;object-fit:cover;border:2px solid rgba(168,71,57,.62)}.site-header h1{font-size:1.6rem;font-weight:800;font-family:"Cinzel Decorative","Georgia",serif;color:#e3c3a8}
+        .nav-links{display:flex;flex-wrap:wrap;gap:8px}.nav-tab{padding:8px 18px;border-radius:999px;font-weight:600;font-family:"Raleway","Segoe UI",sans-serif;font-size:.82rem;letter-spacing:.5px;transition:all .25s;background:rgba(52,10,14,.74);border:1px solid rgba(117,34,36,.55);color:#ebcfb8}.nav-tab:hover,.nav-tab.active{background:linear-gradient(135deg,#551015,#6c181b);border-color:#bb7662;color:#fff0e4}
+        .page-shell{width:min(1120px,calc(100% - 32px));margin:0 auto;padding:40px 0 60px}
+        .hero-card,.option-card{background:rgba(20,3,5,.88);border:1px solid rgba(150,45,60,.35);border-radius:28px;backdrop-filter:blur(12px)}
+        .hero-card{padding:32px;margin-bottom:28px}
+        .hero-card h2{font-family:"Cinzel Decorative","Georgia",serif;font-size:1.9rem;color:#ecd0b7;margin-bottom:10px}
+        .hero-card p{font-size:1.05rem;color:#dbb0b8}
+        .baseline-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+        .baseline-box{background:rgba(12,2,4,.65);border:1px solid rgba(150,45,60,.28);border-radius:18px;padding:16px}
+        .baseline-label{font-family:"Raleway","Segoe UI",sans-serif;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+        .baseline-value{font-family:"Cinzel Decorative","Georgia",serif;font-size:1.45rem;color:#e3c3a8}
+        .options-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+        .option-card{padding:24px;display:flex;flex-direction:column;gap:14px;transition:transform .2s ease,border-color .2s ease}
+        .option-card:hover{transform:translateY(-4px);border-color:#bb7662}
+        .option-icon{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#551015,#6c181b);font-size:1.5rem}
+        .option-card h3{font-family:"Cinzel Decorative","Georgia",serif;font-size:1.1rem;font-weight:400;color:#ecd0b7}
+        .option-card p{color:#dbb0b8;font-size:.95rem;line-height:1.5}
+        .option-link{margin-top:auto;font-family:"Raleway","Segoe UI",sans-serif;font-size:.82rem;letter-spacing:.08em;color:#cda189;text-transform:uppercase}
+        @media (max-width:900px){.options-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.baseline-row{grid-template-columns:1fr}}
+        @media (max-width:560px){.options-grid{grid-template-columns:1fr}}
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="logo-container">
+            <img class="logo-image" src="{{ url_for('static', filename='img/logo.jpeg') }}" alt="Bio Sync Study Lab Logo">
+            <h1 id="home-title">BIO SYNC STUDY LAB</h1>
+        </div>
+        <div class="nav-links">
+            <a href="{{ url_for('home') }}" class="nav-tab active" data-i18n="nav.home">Home</a>
+            <a href="{{ url_for('dashboard') }}" class="nav-tab" data-i18n="nav.dashboard">Dashboard</a>
+            <a href="{{ url_for('breathing') }}" class="nav-tab" data-i18n="nav.recovery">Recovery</a>
+            <a href="{{ url_for('planner') }}" class="nav-tab" data-i18n="nav.planner">Planner</a>
+            <a href="{{ url_for('history') }}" class="nav-tab" data-i18n="nav.history">History</a>
+        </div>
+    </header>
+    <main class="page-shell">
+        <section class="hero-card">
+            <h2 id="hero-heading">Calibration complete</h2>
+            <p id="hero-copy">Your Bio Sync results are saved. Choose what you want to do next.</p>
+            {% if calibration %}
+            <div class="baseline-row">
+                <div class="baseline-box">
+                    <div class="baseline-label" data-i18n="home.baseline_bpm">Baseline BPM</div>
+                    <div class="baseline-value">{{ "%.0f"|format(calibration.baseline_bpm) }}</div>
+                </div>
+                <div class="baseline-box">
+                    <div class="baseline-label" data-i18n="home.baseline_hrv">Baseline HRV</div>
+                    <div class="baseline-value">{{ "%.1f"|format(calibration.baseline_hrv) }} ms</div>
+                </div>
+                <div class="baseline-box">
+                    <div class="baseline-label" data-i18n="home.recovery_score">Recovery Score</div>
+                    <div class="baseline-value">{{ "%.0f"|format(calibration.recovery_score) }}/100</div>
+                </div>
+            </div>
+            {% endif %}
+        </section>
+        <section class="options-grid">
+            <a class="option-card" href="{{ url_for('dashboard') }}">
+                <div class="option-icon">📊</div>
+                <h3 data-i18n="home.dashboard_title">Dashboard</h3>
+                <p data-i18n="home.dashboard_copy">Start a study session, choose a mode, and run your focus timer.</p>
+                <span class="option-link" data-i18n="home.open_dashboard">Open Dashboard</span>
+            </a>
+            <a class="option-card" href="{{ url_for('breathing') }}">
+                <div class="option-icon">🌿</div>
+                <h3 data-i18n="home.recovery_title">Recovery</h3>
+                <p data-i18n="home.recovery_copy">Use guided breathing to calm your system and recover before studying.</p>
+                <span class="option-link" data-i18n="home.open_recovery">Open Recovery</span>
+            </a>
+            <a class="option-card" href="{{ url_for('planner') }}">
+                <div class="option-icon">🗓</div>
+                <h3 data-i18n="home.planner_title">Planner</h3>
+                <p data-i18n="home.planner_copy">Plan weekly, monthly, and yearly goals with your personal to-do list.</p>
+                <span class="option-link" data-i18n="home.open_planner">Open Planner</span>
+            </a>
+            <a class="option-card" href="{{ url_for('history') }}">
+                <div class="option-icon">📜</div>
+                <h3 data-i18n="home.history_title">History</h3>
+                <p data-i18n="home.history_copy">Review your breathing sessions and reflect on previous trends.</p>
+                <span class="option-link" data-i18n="home.open_history">Open History</span>
+            </a>
+        </section>
+    </main>
+    <script src="{{ url_for('static', filename='js/lang.js') }}"></script>
+    <script>
+        window.BioSyncLang.applyPageTranslations({
+            "nav.home": { hi: "होम" },
+            "nav.dashboard": { hi: "डैशबोर्ड" },
+            "nav.recovery": { hi: "रिकवरी" },
+            "nav.planner": { hi: "प्लानर" },
+            "nav.history": { hi: "इतिहास" },
+            "home.baseline_bpm": { hi: "बेसलाइन बीपीएम" },
+            "home.baseline_hrv": { hi: "बेसलाइन एचआरवी" },
+            "home.recovery_score": { hi: "रिकवरी स्कोर" },
+            "home.dashboard_title": { hi: "डैशबोर्ड" },
+            "home.dashboard_copy": { hi: "स्टडी सेशन शुरू करें, मोड चुनें, और अपना फोकस टाइमर चलाएं।" },
+            "home.open_dashboard": { hi: "डैशबोर्ड खोलें" },
+            "home.recovery_title": { hi: "रिकवरी" },
+            "home.recovery_copy": { hi: "पढ़ाई से पहले खुद को शांत करने के लिए गाइडेड ब्रीदिंग करें।" },
+            "home.open_recovery": { hi: "रिकवरी खोलें" },
+            "home.planner_title": { hi: "प्लानर" },
+            "home.planner_copy": { hi: "अपने साप्ताहिक, मासिक और वार्षिक लक्ष्यों को टू-डू लिस्ट के साथ प्लान करें।" },
+            "home.open_planner": { hi: "प्लानर खोलें" },
+            "home.history_title": { hi: "इतिहास" },
+            "home.history_copy": { hi: "अपने ब्रीदिंग सेशन और पिछली प्रगति को देखें।" },
+            "home.open_history": { hi: "इतिहास खोलें" }
+        });
+        if (window.BioSyncLang.getLang() === "hi") {
+            document.documentElement.lang = "hi";
+            document.getElementById("home-title").textContent = "बायो सिंक स्टडी लैब";
+            document.getElementById("hero-heading").textContent = "कैलिब्रेशन पूरा हुआ";
+            document.getElementById("hero-copy").textContent = "आपके बायो सिंक परिणाम सेव हो गए हैं। अब आगे क्या करना है, चुनें।";
+        }
+    </script>
+</body>
+</html>

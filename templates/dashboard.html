@@ -1,0 +1,2072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Bio-Sync Study Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #060103;
+      --gold: #d8a87c;
+      --gold-bright: #f2c98a;
+      --gold-dim: #7a5a3e;
+      --red: #b81820;
+      --red-bright: #e02030;
+      --red-dim: #6e0e14;
+      --text: #f0dece;
+      --muted: #7a5a4e;
+      --border: rgba(140, 28, 36, 0.5);
+      --glow: rgba(184, 24, 32, 0.35);
+      /* Notes toggle: warm golden-tan matching the title font */
+      --note-paper: #c8956a;
+      --note-paper-2: #b87d52;
+      --note-paper-top: #dba878;
+      --note-ink: #2a1608;
+      --note-ink-light: #3d2010;
+    }
+
+    html, body { height: 100%; overflow: hidden; }
+
+    body {
+      font-family: "Crimson Pro", Georgia, serif;
+      background: var(--bg);
+      color: var(--text);
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0.6;
+    }
+
+    .logo-top-left {
+      position: fixed;
+      top: 18px;
+      left: 18px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      border-radius: 999px;
+      background: rgba(14, 3, 6, 0.88);
+      border: 1px solid rgba(160, 28, 36, 0.35);
+      box-shadow: 0 0 24px rgba(184, 24, 32, 0.18);
+      backdrop-filter: blur(6px);
+    }
+
+    .logo-top-left img {
+      width: 68px;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 50%;
+      box-shadow: 0 0 14px rgba(184, 24, 32, 0.35);
+    }
+
+    /* ─── NOTES TRIGGER (draggable) ─── */
+    .notes-trigger {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      z-index: 25;
+      width: 176px;
+      min-height: 136px;
+      /* Warm golden-tan gradient matching the title font */
+      background: linear-gradient(160deg, var(--note-paper-top) 0%, var(--note-paper) 40%, var(--note-paper-2) 100%);
+      color: var(--note-ink);
+      border: 1px solid rgba(140, 88, 38, 0.5);
+      box-shadow:
+        0 16px 30px rgba(0, 0, 0, 0.35),
+        0 4px 0 rgba(255, 210, 160, 0.18) inset,
+        0 0 0 1px rgba(200, 149, 106, 0.2);
+      transform: rotate(3deg);
+      border-radius: 4px 4px 18px 4px;
+      padding: 16px 14px 14px;
+      cursor: grab;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: box-shadow 0.2s ease, transform 0.15s ease;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Tape strip at top */
+    .notes-trigger::before {
+      content: "";
+      position: absolute;
+      top: 7px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-3deg);
+      width: 52px;
+      height: 16px;
+      background: rgba(255, 235, 195, 0.42);
+      border: 1px solid rgba(180, 130, 70, 0.22);
+      border-radius: 2px;
+    }
+
+    /* Subtle ruled lines */
+    .notes-trigger::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 18px,
+        rgba(100, 55, 15, 0.1) 19px
+      );
+      pointer-events: none;
+      border-radius: inherit;
+    }
+
+    .notes-trigger:hover {
+      transform: rotate(1deg) translateY(-3px);
+      box-shadow:
+        0 22px 40px rgba(0, 0, 0, 0.42),
+        0 4px 0 rgba(255, 210, 160, 0.2) inset;
+    }
+
+    .notes-trigger.dragging {
+      cursor: grabbing;
+      transform: rotate(2deg) scale(1.03);
+      box-shadow:
+        0 28px 60px rgba(0, 0, 0, 0.55),
+        0 4px 0 rgba(255, 210, 160, 0.2) inset;
+      transition: box-shadow 0.15s ease;
+    }
+
+    .notes-trigger-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 13px;
+      margin-bottom: 7px;
+    }
+
+    .notes-trigger-title {
+      font-family: "Cinzel", serif;
+      font-size: 0.82rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--note-ink);
+      font-weight: 700;
+    }
+
+    /* Pencil SVG icon */
+    .notes-pencil-icon {
+      flex-shrink: 0;
+      opacity: 0.85;
+      transition: transform 0.25s ease, opacity 0.2s ease;
+    }
+
+    .notes-trigger:hover .notes-pencil-icon {
+      transform: rotate(-15deg) translateY(-1px);
+      opacity: 1;
+    }
+
+    .notes-trigger-preview {
+      font-size: 0.88rem;
+      line-height: 1.38;
+      opacity: 0.92;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+      color: var(--note-ink-light);
+    }
+
+    .notes-trigger-empty {
+      font-style: italic;
+      opacity: 0.62;
+    }
+
+    .notes-trigger-footer {
+      margin-top: 10px;
+      font-family: "Cinzel", serif;
+      font-size: 0.66rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0.72;
+      color: var(--note-ink);
+    }
+
+    /* ─── NOTES MODAL ─── */
+    .notes-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(4, 1, 2, 0.68);
+      backdrop-filter: blur(6px);
+    }
+
+    .notes-modal.open {
+      display: flex;
+    }
+
+    .notes-dialog {
+      width: min(92vw, 460px);
+      min-height: 480px;
+      background: linear-gradient(160deg, var(--note-paper-top) 0%, var(--note-paper) 40%, var(--note-paper-2) 100%);
+      color: var(--note-ink);
+      border-radius: 8px 8px 26px 8px;
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.48),
+        0 0 0 1px rgba(160, 100, 48, 0.3),
+        inset 0 1px 0 rgba(255,225,180,0.35);
+      padding: 22px 22px 18px;
+      position: relative;
+      transform: rotate(-1deg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .notes-dialog::before {
+      content: "";
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%) rotate(3deg);
+      width: 74px;
+      height: 20px;
+      background: rgba(255, 230, 185, 0.42);
+      border: 1px solid rgba(180, 130, 70, 0.22);
+      border-radius: 2px;
+    }
+
+    .notes-dialog::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 28px,
+        rgba(100, 55, 15, 0.1) 29px
+      );
+      pointer-events: none;
+      border-radius: inherit;
+    }
+
+    .notes-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+      margin-bottom: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .notes-head-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .notes-head h3 {
+      font-family: "Cinzel", serif;
+      font-size: 1.1rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--note-ink);
+    }
+
+    .notes-close {
+      border: none;
+      background: rgba(80, 40, 10, 0.12);
+      color: var(--note-ink);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .notes-sub {
+      font-size: 0.92rem;
+      opacity: 0.8;
+      margin-bottom: 10px;
+      font-style: italic;
+      color: var(--note-ink-light);
+      position: relative;
+      z-index: 1;
+    }
+
+    .notes-area {
+      flex: 1;
+      width: 100%;
+      resize: none;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--note-ink);
+      font-family: "Crimson Pro", Georgia, serif;
+      font-size: 1.08rem;
+      line-height: 29px;
+      padding: 8px 2px 8px 2px;
+      min-height: 280px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .notes-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .notes-btn {
+      flex: 1;
+      min-height: 48px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-family: "Cinzel", serif;
+      font-size: 0.76rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .notes-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .notes-btn.save {
+      background: linear-gradient(180deg, #8f1a1f, #681015);
+      color: #f4e4d5;
+      box-shadow: 0 10px 24px rgba(104, 16, 21, 0.28);
+    }
+
+    .notes-btn.delete {
+      background: rgba(80, 40, 10, 0.14);
+      color: var(--note-ink);
+      border: 1px solid rgba(140, 88, 40, 0.3);
+    }
+
+    .notes-saved {
+      margin-top: 12px;
+      min-height: 18px;
+      font-size: 0.88rem;
+      opacity: 0.85;
+      font-style: italic;
+      position: relative;
+      z-index: 1;
+      color: var(--note-ink-light);
+    }
+
+    /* ─── SCREENS ─── */
+    .screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px 72px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      transform: translateY(28px);
+      overflow-y: auto;
+    }
+
+    .screen.active {
+      opacity: 1;
+      pointer-events: all;
+      transform: translateY(0);
+    }
+
+    .screen.exit-up {
+      opacity: 0;
+      transform: translateY(-28px);
+      pointer-events: none;
+    }
+
+    .screen::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 50% 0%, rgba(140, 18, 26, 0.18), transparent 70%),
+        radial-gradient(ellipse 50% 30% at 50% 100%, rgba(100, 12, 18, 0.12), transparent 70%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .step-dots {
+      position: fixed;
+      bottom: 52px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      z-index: 10;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(180, 60, 60, 0.25);
+      border: 1px solid var(--border);
+      transition: 0.3s ease;
+    }
+
+    .dot.active {
+      background: var(--red);
+      box-shadow: 0 0 10px var(--glow);
+      border-color: var(--red-bright);
+    }
+
+    .quote-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92vw, 760px);
+      text-align: center;
+      color: var(--gold-dim);
+      font-size: 0.82rem;
+      font-style: italic;
+      letter-spacing: 0.02em;
+      z-index: 12;
+      opacity: 0.95;
+    }
+
+    .screen-title {
+      font-family: "Cinzel", serif;
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      font-weight: 800;
+      color: var(--gold);
+      text-align: center;
+      line-height: 1.1;
+      margin-bottom: 10px;
+      text-shadow: 0 0 40px rgba(216, 168, 124, 0.25);
+    }
+
+    .screen-sub {
+      color: var(--muted);
+      font-size: 1.08rem;
+      font-style: italic;
+      text-align: center;
+      margin-bottom: 42px;
+    }
+
+    #screen1 .screen-title { margin-top: 70px; }
+    #screen1 .screen-sub { margin-top: 8px; margin-bottom: 42px; }
+
+    .ornament {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 38px;
+      color: var(--red-dim);
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+    }
+
+    .ornament-line {
+      flex: 1;
+      height: 1px;
+      max-width: 80px;
+      background: linear-gradient(90deg, transparent, var(--red-dim));
+    }
+
+    .ornament-line.r { background: linear-gradient(90deg, var(--red-dim), transparent); }
+
+    .session-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      max-width: 680px;
+      width: 100%;
+    }
+
+    .session-card {
+      background: linear-gradient(160deg, rgba(22, 5, 8, 0.95), rgba(10, 2, 4, 0.98));
+      border: 1px solid rgba(130, 28, 36, 0.45);
+      border-radius: 22px;
+      padding: 28px 24px 24px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .session-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 30% 30%, rgba(184, 24, 32, 0.08), transparent 65%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .session-card:hover::before, .session-card.selected::before { opacity: 1; }
+
+    .session-card:hover {
+      border-color: rgba(200, 40, 50, 0.7);
+      transform: translateY(-3px);
+      box-shadow: 0 16px 48px rgba(140, 14, 22, 0.28);
+    }
+
+    .session-card.selected {
+      border-color: var(--red-bright);
+      box-shadow: 0 0 0 1px rgba(224, 32, 48, 0.4), 0 16px 48px rgba(140, 14, 22, 0.35);
+    }
+
+    .card-icon-wrap {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(140, 18, 26, 0.5), rgba(14, 3, 6, 0.9));
+      border: 1px solid rgba(160, 32, 40, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 16px;
+      transition: box-shadow 0.3s ease;
+    }
+
+    .session-card.selected .card-icon-wrap { box-shadow: 0 0 24px rgba(184, 24, 32, 0.55); }
+
+    .card-title {
+      font-family: "Cinzel", serif;
+      font-size: 1.05rem;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .card-title.deep-focus-title {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+
+    .card-desc {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.5;
+      font-style: italic;
+    }
+
+    .card-check {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      color: transparent;
+      background: rgba(14, 3, 6, 0.6);
+      transition: all 0.25s ease;
+    }
+
+    .session-card.selected .card-check {
+      background: var(--red);
+      border-color: var(--red-bright);
+      color: var(--text);
+      box-shadow: 0 0 12px rgba(184, 24, 32, 0.5);
+    }
+
+    .next-btn {
+      margin-top: 32px;
+      font-family: "Cinzel", serif;
+      font-size: 0.88rem;
+      letter-spacing: 0.16em;
+      color: var(--text);
+      background: linear-gradient(180deg, #9e1820, #6b0e14);
+      border: 1px solid rgba(200, 48, 58, 0.65);
+      padding: 16px 44px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 8px 32px rgba(140, 14, 22, 0.3);
+      outline: none;
+      text-transform: uppercase;
+    }
+
+    .next-btn:hover:not(:disabled) {
+      background: linear-gradient(180deg, #bb2030, #7e1018);
+      box-shadow: 0 12px 42px rgba(184, 24, 32, 0.45);
+      transform: translateY(-2px);
+    }
+
+    .next-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+    .duration-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      max-width: 620px;
+      width: 100%;
+    }
+
+    .dur-btn {
+      background: linear-gradient(160deg, rgba(22, 5, 8, 0.95), rgba(10, 2, 4, 0.98));
+      border: 1px solid rgba(130, 28, 36, 0.4);
+      border-radius: 18px;
+      padding: 22px 16px;
+      cursor: pointer;
+      transition: all 0.28s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dur-btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 30%, rgba(184, 24, 32, 0.1), transparent 65%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .dur-btn:hover::before, .dur-btn.selected::before { opacity: 1; }
+    .dur-btn:hover {
+      border-color: rgba(200, 40, 50, 0.65);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 36px rgba(120, 12, 20, 0.28);
+    }
+    .dur-btn.selected {
+      border-color: var(--red-bright);
+      box-shadow: 0 0 0 1px rgba(224, 32, 48, 0.35), 0 12px 36px rgba(120, 12, 20, 0.32);
+    }
+
+    .dur-emoji { font-size: 1.6rem; }
+    .dur-mins {
+      font-family: "Cinzel", serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .dur-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-style: italic;
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .dur-info-bar {
+      max-width: 620px;
+      width: 100%;
+      margin-top: 18px;
+      padding: 16px 22px;
+      background: rgba(22, 4, 8, 0.92);
+      border: 1px solid rgba(140, 28, 36, 0.35);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 54px;
+    }
+
+    .dur-info-text {
+      font-size: 0.95rem;
+      color: var(--gold-dim);
+      font-style: italic;
+    }
+
+    .back-btn {
+      font-family: "Cinzel", serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid rgba(120, 28, 36, 0.35);
+      padding: 12px 28px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      outline: none;
+      text-transform: uppercase;
+      min-width: 170px;
+      height: 54px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .back-btn:hover {
+      color: var(--gold-dim);
+      border-color: rgba(140, 28, 36, 0.6);
+    }
+
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      margin-top: 28px;
+      width: 100%;
+    }
+
+    .btn-row .next-btn {
+      min-width: 260px;
+      height: 54px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 0;
+    }
+
+    #screen3 {
+      flex-direction: row;
+      gap: 34px;
+      align-items: center;
+      justify-content: center;
+      padding: 50px 28px 90px;
+    }
+
+    .clock-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .clock-outer-ring { position: relative; flex-shrink: 0; }
+
+    .clock-frame {
+      width: min(360px, 85vw);
+      height: min(360px, 85vw);
+      border-radius: 50%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 38% 32%, #cc2020, #8a0c12 55%, #5a0810 100%);
+      box-shadow:
+        0 0 0 6px rgba(90, 8, 16, 0.8),
+        0 0 0 8px rgba(160, 24, 30, 0.5),
+        0 0 60px rgba(184, 24, 32, 0.4),
+        0 0 120px rgba(120, 10, 18, 0.2),
+        inset 0 2px 0 rgba(255, 80, 80, 0.25),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.5);
+    }
+
+    .clock-dial {
+      width: 87%;
+      height: 87%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 35%, #1a0206, #080103 65%, #040001 100%);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        inset 0 0 30px rgba(0, 0, 0, 0.8),
+        inset 0 2px 8px rgba(180, 24, 32, 0.12),
+        0 0 0 1px rgba(160, 24, 30, 0.4);
+      overflow: hidden;
+    }
+
+    .clock-dial::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border-radius: 50%;
+      border: 1px solid rgba(160, 24, 32, 0.18);
+      pointer-events: none;
+    }
+
+    .clock-dial::after {
+      content: "";
+      position: absolute;
+      inset: 18px;
+      border-radius: 50%;
+      border: 1px solid rgba(160, 24, 32, 0.1);
+      pointer-events: none;
+    }
+
+    .clock-progress-svg,
+    .clock-overlay-svg {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .clock-hands {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+    }
+
+    .hand {
+      position: absolute;
+      bottom: 50%;
+      left: 50%;
+      transform-origin: bottom center;
+      border-radius: 4px 4px 0 0;
+    }
+
+    .hand-minutes {
+      width: 3px;
+      height: 36%;
+      margin-left: -1.5px;
+      background: linear-gradient(to top, var(--red-bright), #ff4050);
+      box-shadow: 0 0 8px rgba(224, 32, 48, 0.6);
+    }
+
+    .hand-hours {
+      width: 4px;
+      height: 25%;
+      margin-left: -2px;
+      background: linear-gradient(to top, #cc1820, #ee2030);
+      box-shadow: 0 0 10px rgba(200, 24, 32, 0.5);
+    }
+
+    .hand-seconds {
+      width: 1.5px;
+      height: 38%;
+      margin-left: -0.75px;
+      background: linear-gradient(to top, #ff6060, #ff2030);
+      box-shadow: 0 0 6px rgba(255, 32, 48, 0.7);
+      border-radius: 2px;
+    }
+
+    .hand-seconds::before {
+      content: "";
+      position: absolute;
+      bottom: -20%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2px;
+      height: 8%;
+      background: #ff2030;
+      border-radius: 2px;
+    }
+
+    .clock-center-cap {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #e02030, #8a0c12);
+      border: 2px solid rgba(255, 80, 80, 0.5);
+      box-shadow: 0 0 10px rgba(224, 32, 48, 0.6);
+      z-index: 10;
+    }
+
+    .clock-under-timer {
+      font-family: "Cinzel", serif;
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--gold);
+      text-align: center;
+      text-shadow: 0 0 18px rgba(216, 168, 124, 0.22);
+      letter-spacing: 0.08em;
+    }
+
+    .clock-under-label {
+      font-family: "Cinzel", serif;
+      font-size: 0.66rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+      text-align: center;
+      margin-top: 4px;
+    }
+
+    .clock-start-btn {
+      margin-top: 10px;
+      min-width: 220px;
+      height: 56px;
+      font-family: "Cinzel", serif;
+      font-size: 0.84rem;
+      letter-spacing: 0.16em;
+      color: var(--text);
+      background: linear-gradient(180deg, #9e1820, #6b0e14);
+      border: 1px solid rgba(200, 48, 58, 0.65);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 8px 32px rgba(140, 14, 22, 0.3);
+      text-transform: uppercase;
+    }
+
+    .clock-start-btn:hover {
+      background: linear-gradient(180deg, #bb2030, #7e1018);
+      box-shadow: 0 12px 42px rgba(184, 24, 32, 0.45);
+      transform: translateY(-2px);
+    }
+
+    .timer-info-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      max-width: 360px;
+      width: 100%;
+    }
+
+    .timer-countdown-display {
+      font-family: "Cinzel", serif;
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      font-weight: 800;
+      color: var(--gold);
+      text-shadow: 0 0 30px rgba(216, 168, 124, 0.3);
+      line-height: 1;
+    }
+
+    .timer-session-label {
+      font-family: "Cinzel", serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.26em;
+      color: var(--gold-dim);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .timer-mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: rgba(140, 18, 26, 0.3);
+      border: 1px solid rgba(160, 28, 36, 0.45);
+      border-radius: 999px;
+      font-size: 0.82rem;
+      color: var(--gold-dim);
+      font-family: "Cinzel", serif;
+      letter-spacing: 0.1em;
+      width: fit-content;
+    }
+
+    .mode-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 8px var(--glow);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; box-shadow: 0 0 8px var(--glow); }
+      50% { opacity: 0.4; box-shadow: none; }
+    }
+
+    .mode-dot.paused { animation: none; background: var(--muted); box-shadow: none; }
+
+    .bio-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bio-stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 18px;
+      background: rgba(14, 3, 6, 0.94);
+      border: 1px solid rgba(120, 24, 32, 0.38);
+      border-radius: 14px;
+    }
+
+    .stat-label {
+      font-family: "Cinzel", serif;
+      font-size: 0.66rem;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .stat-value {
+      font-family: "Cinzel", serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .stress-bar-wrap {
+      padding: 14px 18px;
+      background: rgba(14, 3, 6, 0.94);
+      border: 1px solid rgba(120, 24, 32, 0.38);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stress-bar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stress-track {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(120, 24, 32, 0.3);
+    }
+
+    .stress-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #5d0d14, #a31f27, #d28d67);
+      box-shadow: 0 0 10px rgba(120, 14, 22, 0.5);
+      transition: width 0.5s ease;
+    }
+
+    .timer-controls {
+      display: flex;
+      gap: 12px;
+    }
+
+    .timer-controls button {
+      flex: 1;
+      font-family: "Cinzel", serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 14px 10px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      outline: none;
+      border: none;
+    }
+
+    #resetBtn {
+      background: rgba(18, 4, 7, 0.95);
+      color: var(--gold-dim);
+      border: 1px solid rgba(120, 28, 34, 0.45);
+    }
+
+    #backBtn3 {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid rgba(100, 24, 30, 0.35);
+      font-size: 0.72rem;
+    }
+
+    .media-card {
+      background: rgba(14, 3, 6, 0.94);
+      border: 1px solid rgba(120, 24, 32, 0.38);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .media-stage {
+      position: relative;
+      width: 100%;
+      min-height: 210px;
+      border-radius: 14px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at top, rgba(184, 24, 32, 0.22), transparent 35%),
+        linear-gradient(180deg, rgba(8, 2, 4, 0.98), rgba(18, 6, 9, 0.98));
+      border: 1px solid rgba(120, 24, 32, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .media-stage img {
+      width: 100%;
+      height: 100%;
+      min-height: 210px;
+      max-height: 280px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .media-placeholder {
+      text-align: center;
+      padding: 26px 18px;
+      color: var(--gold-dim);
+      font-style: italic;
+    }
+
+    .media-status {
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-style: italic;
+      line-height: 1.5;
+    }
+
+    .noise-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--gold-dim);
+      font-family: "Cinzel", serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .noise-toggle input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--red);
+    }
+
+    @media (max-width: 980px) {
+      #screen3 {
+        flex-direction: column;
+        padding: 60px 16px 110px;
+        gap: 24px;
+      }
+      .timer-info-panel { max-width: 100%; }
+      .clock-frame { width: min(300px, 80vw); height: min(300px, 80vw); }
+      .session-cards { grid-template-columns: 1fr; max-width: 400px; }
+      .duration-grid { grid-template-columns: repeat(2, 1fr); }
+
+      .notes-trigger {
+        top: 20px;
+        right: 18px;
+        width: 158px;
+        min-height: 122px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .logo-top-left {
+        top: 12px;
+        left: 12px;
+        padding: 12px;
+      }
+      .logo-top-left img {
+        width: 56px;
+        height: 56px;
+      }
+      .notes-trigger {
+        top: 102px;
+        right: 12px;
+        width: 140px;
+        min-height: 114px;
+        padding: 14px 12px 12px;
+      }
+      .notes-trigger-preview {
+        font-size: 0.82rem;
+      }
+      .duration-grid { grid-template-columns: repeat(2, 1fr); }
+      .clock-frame { width: min(270px, 78vw); height: min(270px, 78vw); }
+      .quote-bar { font-size: 0.72rem; bottom: 10px; }
+      .clock-under-timer { font-size: 1.45rem; }
+      .clock-start-btn { min-width: 190px; }
+      .btn-row { flex-direction: column; }
+      .btn-row .next-btn,
+      .back-btn {
+        width: 100%;
+        min-width: 0;
+      }
+      .notes-dialog {
+        min-height: 420px;
+        padding: 20px 18px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="logo-top-left">
+    <img id="logoImage" src="" alt="Bio Sync Logo">
+  </div>
+
+  <!-- ─── NOTES TRIGGER (draggable) ─── -->
+  <button class="notes-trigger" id="notesTrigger" type="button">
+    <div>
+      <div class="notes-trigger-header">
+        <!-- Pencil SVG icon in note-ink color -->
+        <svg class="notes-pencil-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z" stroke="#2a1608" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M15 6l3 3" stroke="#2a1608" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <div class="notes-trigger-title">Notes</div>
+      </div>
+      <div class="notes-trigger-preview notes-trigger-empty" id="notesPreview">Add your notes</div>
+    </div>
+    <div class="notes-trigger-footer">Tap to open ↗</div>
+  </button>
+
+  <!-- ─── NOTES MODAL ─── -->
+  <div class="notes-modal" id="notesModal">
+    <div class="notes-dialog">
+      <div class="notes-head">
+        <div class="notes-head-left">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z" stroke="#2a1608" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M15 6l3 3" stroke="#2a1608" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <h3>Study Notes</h3>
+        </div>
+        <button class="notes-close" id="notesClose" type="button">✕</button>
+      </div>
+      <p class="notes-sub">Write anything you want to remember for this session.</p>
+      <textarea class="notes-area" id="notesArea" placeholder="Add your notes here..."></textarea>
+      <div class="notes-actions">
+        <button class="notes-btn save" id="saveNotesBtn" type="button">Save Notes</button>
+        <button class="notes-btn delete" id="deleteNotesBtn" type="button">Delete Notes</button>
+      </div>
+      <div class="notes-saved" id="notesSavedMsg"></div>
+    </div>
+  </div>
+
+  <div class="step-dots">
+    <div class="dot active" id="dot1"></div>
+    <div class="dot" id="dot2"></div>
+    <div class="dot" id="dot3"></div>
+  </div>
+
+  <div class="quote-bar" id="quoteBar">"Small steps every day build extraordinary results." ✨</div>
+
+  <div class="screen active" id="screen1">
+    <h1 class="screen-title">Choose Your Session</h1>
+    <p class="screen-sub">What kind of cognitive state are you entering?</p>
+    <div class="ornament">
+      <span class="ornament-line"></span>
+      ✦
+      <span class="ornament-line r"></span>
+    </div>
+
+    <div class="session-cards">
+      <div class="session-card" data-mode="deep-focus" onclick="selectSession(this)">
+        <div class="card-check">✓</div>
+        <div class="card-icon-wrap">🧠</div>
+        <p class="card-title deep-focus-title">🧠 Deep Focus</p>
+        <p class="card-desc">Long, uninterrupted concentration for hard topics, writing, coding, or concept-heavy work.</p>
+      </div>
+
+      <div class="session-card" data-mode="pomodoro" onclick="selectSession(this)">
+        <div class="card-check">✓</div>
+        <div class="card-icon-wrap">⏱️</div>
+        <p class="card-title">⏱️ Pomodoro Sprint</p>
+        <p class="card-desc">Short, structured work bursts with a faster pace when you want momentum and lower fatigue.</p>
+      </div>
+
+      <div class="session-card" data-mode="exam" onclick="selectSession(this)">
+        <div class="card-check">✓</div>
+        <div class="card-icon-wrap">📋</div>
+        <p class="card-title">📋 Exam Prep</p>
+        <p class="card-desc">Timed, pressure-style practice for revision, mock tests, recall drills, and question solving.</p>
+      </div>
+
+      <div class="session-card" data-mode="recovery" onclick="selectSession(this)">
+        <div class="card-check">✓</div>
+        <div class="card-icon-wrap">🌿</div>
+        <p class="card-title">🌿 Recovery Mode</p>
+        <p class="card-desc">Light reset mode for lowering stress, calming down, and regaining focus before the next session.</p>
+      </div>
+    </div>
+
+    <button class="next-btn" id="nextBtn1" onclick="goToScreen2()" disabled>Continue →</button>
+  </div>
+
+  <div class="screen" id="screen2">
+    <h1 class="screen-title">Set Duration</h1>
+    <p class="screen-sub">How long will you sustain your focus?</p>
+    <div class="ornament">
+      <span class="ornament-line"></span>
+      ✦
+      <span class="ornament-line r"></span>
+    </div>
+
+    <div class="duration-grid">
+      <div class="dur-btn" data-mins="5" data-emoji="🎯" onclick="selectDuration(this)">
+        <span class="dur-emoji">🎯</span>
+        <span class="dur-mins">5 min</span>
+        <span class="dur-label">Quick Sprint</span>
+      </div>
+      <div class="dur-btn" data-mins="10" data-emoji="⚡" onclick="selectDuration(this)">
+        <span class="dur-emoji">⚡</span>
+        <span class="dur-mins">10 min</span>
+        <span class="dur-label">Lightning Burst</span>
+      </div>
+      <div class="dur-btn" data-mins="15" data-emoji="🚀" onclick="selectDuration(this)">
+        <span class="dur-emoji">🚀</span>
+        <span class="dur-mins">15 min</span>
+        <span class="dur-label">Rocket Session</span>
+      </div>
+      <div class="dur-btn" data-mins="25" data-emoji="🔥" onclick="selectDuration(this)">
+        <span class="dur-emoji">🔥</span>
+        <span class="dur-mins">25 min</span>
+        <span class="dur-label">Pomodoro Classic</span>
+      </div>
+      <div class="dur-btn" data-mins="45" data-emoji="⭐" onclick="selectDuration(this)">
+        <span class="dur-emoji">⭐</span>
+        <span class="dur-mins">45 min</span>
+        <span class="dur-label">Balanced Endurance</span>
+      </div>
+      <div class="dur-btn" data-mins="60" data-emoji="💪" onclick="selectDuration(this)">
+        <span class="dur-emoji">💪</span>
+        <span class="dur-mins">60 min</span>
+        <span class="dur-label">Power Marathon</span>
+      </div>
+    </div>
+
+    <div class="dur-info-bar">
+      <span style="font-size:1.2rem" id="durInfoEmoji">⚖️</span>
+      <p class="dur-info-text" id="durInfoText">Select a duration above to begin your session setup.</p>
+    </div>
+
+    <div class="btn-row">
+      <button class="back-btn" onclick="goBack(1)">← Back</button>
+      <button class="next-btn" id="nextBtn2" onclick="goToScreen3()" disabled>Begin Session →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen3">
+    <div class="clock-column">
+      <div class="clock-outer-ring">
+        <div class="clock-frame">
+          <div class="clock-dial">
+            <svg class="clock-overlay-svg" viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg">
+              <g font-family="Cinzel, serif" font-size="9" fill="rgba(160,24,32,0.7)" text-anchor="middle" dominant-baseline="middle">
+                <text x="180" y="88">60</text>
+                <text x="228" y="100">5</text>
+                <text x="260" y="131">10</text>
+                <text x="272" y="180">15</text>
+                <text x="260" y="229">20</text>
+                <text x="228" y="260">25</text>
+                <text x="180" y="273">30</text>
+                <text x="132" y="260">35</text>
+                <text x="100" y="229">40</text>
+                <text x="88" y="180">45</text>
+                <text x="100" y="131">50</text>
+                <text x="132" y="100">55</text>
+              </g>
+
+              <g transform="translate(148,175)" opacity="0.55" id="gearLeft">
+                <circle cx="0" cy="0" r="18" fill="none" stroke="#8a1016" stroke-width="2"/>
+                <circle cx="0" cy="0" r="10" fill="none" stroke="#8a1016" stroke-width="1.5"/>
+                <circle cx="0" cy="0" r="3" fill="#8a1016"/>
+                <g stroke="#8a1016" stroke-width="3" stroke-linecap="round">
+                  <line x1="0" y1="-18" x2="0" y2="-22"/>
+                  <line x1="0" y1="18" x2="0" y2="22"/>
+                  <line x1="-18" y1="0" x2="-22" y2="0"/>
+                  <line x1="18" y1="0" x2="22" y2="0"/>
+                  <line x1="-12.7" y1="-12.7" x2="-15.6" y2="-15.6"/>
+                  <line x1="12.7" y1="-12.7" x2="15.6" y2="-15.6"/>
+                  <line x1="-12.7" y1="12.7" x2="-15.6" y2="15.6"/>
+                  <line x1="12.7" y1="12.7" x2="15.6" y2="15.6"/>
+                </g>
+              </g>
+
+              <g transform="translate(210,183)" opacity="0.45" id="gearRight">
+                <circle cx="0" cy="0" r="14" fill="none" stroke="#8a1016" stroke-width="1.5"/>
+                <circle cx="0" cy="0" r="7" fill="none" stroke="#8a1016" stroke-width="1"/>
+                <circle cx="0" cy="0" r="2.5" fill="#8a1016"/>
+                <g stroke="#8a1016" stroke-width="2.5" stroke-linecap="round">
+                  <line x1="0" y1="-14" x2="0" y2="-18"/>
+                  <line x1="0" y1="14" x2="0" y2="18"/>
+                  <line x1="-14" y1="0" x2="-18" y2="0"/>
+                  <line x1="14" y1="0" x2="18" y2="0"/>
+                  <line x1="-9.9" y1="-9.9" x2="-12.7" y2="-12.7"/>
+                  <line x1="9.9" y1="-9.9" x2="12.7" y2="-12.7"/>
+                  <line x1="-9.9" y1="9.9" x2="-12.7" y2="12.7"/>
+                  <line x1="9.9" y1="9.9" x2="12.7" y2="12.7"/>
+                </g>
+              </g>
+            </svg>
+
+            <svg class="clock-progress-svg" viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="180" cy="180" r="155" fill="none" stroke="rgba(180,24,32,0.12)" stroke-width="4"/>
+              <circle id="progressArc" cx="180" cy="180" r="155" fill="none" stroke="url(#arcGrad)" stroke-width="5" stroke-linecap="round" stroke-dasharray="974" stroke-dashoffset="0" transform="rotate(-90 180 180)"/>
+              <defs>
+                <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#d8a87c"/>
+                  <stop offset="100%" stop-color="#e02030"/>
+                </linearGradient>
+              </defs>
+            </svg>
+
+            <div class="clock-hands">
+              <div class="hand hand-hours" id="hourHand"></div>
+              <div class="hand hand-minutes" id="minuteHand"></div>
+              <div class="hand hand-seconds" id="secondHand"></div>
+            </div>
+
+            <div class="clock-center-cap"></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="clock-under-timer" id="clockUnderTimer">25:00</div>
+        <div class="clock-under-label">Time Left</div>
+      </div>
+
+      <button class="clock-start-btn" id="mainToggle" onclick="toggleTimer()">▶ Start</button>
+    </div>
+
+    <div class="timer-info-panel">
+      <div>
+        <p class="timer-session-label" id="sessionLabelDisplay">Deep Focus · 25 min</p>
+        <div class="timer-countdown-display" id="countdownDisplay">25:00</div>
+      </div>
+
+      <div class="timer-mode-badge">
+        <div class="mode-dot paused" id="modeDot"></div>
+        <span id="modeStatus">Ready to begin</span>
+      </div>
+
+      <div class="media-card">
+        <div class="media-stage">
+          <img id="sessionMedia" src="" alt="Session visual" hidden>
+          <div class="media-placeholder" id="mediaPlaceholder">
+            Session visuals will appear here.
+          </div>
+        </div>
+        <p class="media-status" id="mediaStatus">Default image is shown before the session starts or when paused.</p>
+        <label class="noise-toggle" for="whiteNoiseToggle">
+          <input id="whiteNoiseToggle" type="checkbox">
+          White Noise
+        </label>
+      </div>
+
+      <div class="stress-bar-wrap">
+        <div class="stress-bar-header">
+          <span class="stat-label">Stress Index</span>
+          <span class="stat-value" id="stressVal">58%</span>
+        </div>
+        <div class="stress-track">
+          <div class="stress-fill" id="stressFill" style="width:58%"></div>
+        </div>
+      </div>
+
+      <div class="bio-stats">
+        <div class="bio-stat-row">
+          <span class="stat-label">Heart Rate</span>
+          <span class="stat-value" id="bpmStat">92 bpm</span>
+        </div>
+        <div class="bio-stat-row">
+          <span class="stat-label">HRV (RMSSD)</span>
+          <span class="stat-value" id="hrvStat">48 ms</span>
+        </div>
+        <div class="bio-stat-row">
+          <span class="stat-label">Coach Feedback</span>
+          <span class="stat-value" id="coachStat">Study</span>
+        </div>
+      </div>
+
+      <div class="timer-controls">
+        <button id="backBtn3" onclick="goBack(2)">← Back</button>
+        <button id="resetBtn" onclick="resetTimer()">↺ Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="celebrationAudio" preload="auto" src="./celeb.mp3"></audio>
+  <audio id="whiteNoiseAudio" preload="auto" loop src="./wn.mp3"></audio>
+
+  <script>
+    let selectedMode = null;
+    let selectedMins = null;
+    let selectedModeLabel = "";
+    let timerInterval = null;
+    let isRunning = false;
+    let totalSeconds = 0;
+    let currentSeconds = 0;
+    let stressPercent = 42;
+    let gearAngle1 = 0;
+    let gearAngle2 = 0;
+    let animFrame = null;
+    let lastGearTime = 0;
+    let audioUnlocked = false;
+
+    const NOTES_KEY = "biosync_study_notes_v1";
+    const circumference = 2 * Math.PI * 155;
+
+    const celebrationAudio = document.getElementById("celebrationAudio");
+    const whiteNoiseAudio = document.getElementById("whiteNoiseAudio");
+    const sessionMediaEl = document.getElementById("sessionMedia");
+    const mediaPlaceholderEl = document.getElementById("mediaPlaceholder");
+    const mediaStatusEl = document.getElementById("mediaStatus");
+    const whiteNoiseToggleEl = document.getElementById("whiteNoiseToggle");
+    const logoImageEl = document.getElementById("logoImage");
+
+    const notesTriggerEl = document.getElementById("notesTrigger");
+    const notesModalEl = document.getElementById("notesModal");
+    const notesCloseEl = document.getElementById("notesClose");
+    const notesAreaEl = document.getElementById("notesArea");
+    const notesPreviewEl = document.getElementById("notesPreview");
+    const saveNotesBtnEl = document.getElementById("saveNotesBtn");
+    const deleteNotesBtnEl = document.getElementById("deleteNotesBtn");
+    const notesSavedMsgEl = document.getElementById("notesSavedMsg");
+
+    const quotes = [
+      "\u201cSmall steps every day build extraordinary results.\u201d \u2728",
+      "\u201cFocus is a form of self-respect.\u201d \uD83D\uDD6F\uFE0F",
+      "\u201cDiscipline turns intention into achievement.\u201d \uD83D\uDD25",
+      "\u201cYour future is built in the quiet study hours.\u201d \uD83D\uDCDA",
+      "\u201cConsistency is stronger than motivation.\u201d \u2B50",
+      "\u201cStay steady. The mind sharpens with practice.\u201d \uD83E\uDDE0",
+      "\u201cGreat results come from calm repetition.\u201d \uD83C\uDF3F"
+    ];
+
+    const durMessages = {
+      5: "Quick Sprint \u2014 great for warming up or a last-minute review.",
+      10: "Lightning Burst \u2014 sharp, focused energy for a single concept.",
+      15: "Rocket Session \u2014 a clean window for active recall.",
+      25: "Pomodoro Classic \u2014 the time-tested deep work interval.",
+      45: "Balanced Endurance \u2014 sustained focus with manageable fatigue.",
+      60: "Power Marathon \u2014 commit fully; your best output awaits."
+    };
+
+    const logoCandidates = ["./logo.jpeg", "./logo.jpg", "./logo.png"];
+    const defaultCandidates = ["./default.jpeg", "./default.jpg", "./default.png"];
+    const studyCandidates = ["./study.gif"];
+    const completeCandidates = ["./complete.gif"];
+    const recoveryCandidates = ["./recovery.jpg", "./recovery.jpeg", "./recovery.png"];
+
+    let logoSrc = null;
+    let defaultSrc = null;
+    let studySrc = null;
+    let completeSrc = null;
+    let recoverySrc = null;
+
+    async function firstExisting(candidates) {
+      for (const src of candidates) {
+        const ok = await new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => resolve(true);
+          img.onerror = () => resolve(false);
+          img.src = src + "?v=" + Date.now();
+        });
+        if (ok) return src;
+      }
+      return null;
+    }
+
+    async function initAssets() {
+      logoSrc = await firstExisting(logoCandidates);
+      defaultSrc = await firstExisting(defaultCandidates);
+      studySrc = await firstExisting(studyCandidates);
+      completeSrc = await firstExisting(completeCandidates);
+      recoverySrc = await firstExisting(recoveryCandidates);
+
+      if (logoSrc) logoImageEl.src = logoSrc;
+      updateSessionMedia();
+    }
+
+    function getSavedNotes() {
+      return localStorage.getItem(NOTES_KEY) || "";
+    }
+
+    function setSavedNotes(value) {
+      localStorage.setItem(NOTES_KEY, value);
+    }
+
+    function clearSavedNotes() {
+      localStorage.removeItem(NOTES_KEY);
+    }
+
+    function updateNotesPreview() {
+      const saved = getSavedNotes().trim();
+      if (saved) {
+        notesPreviewEl.textContent = saved;
+        notesPreviewEl.classList.remove("notes-trigger-empty");
+      } else {
+        notesPreviewEl.textContent = "Add your notes";
+        notesPreviewEl.classList.add("notes-trigger-empty");
+      }
+    }
+
+    function openNotesModal() {
+      notesAreaEl.value = getSavedNotes();
+      notesSavedMsgEl.textContent = "";
+      notesModalEl.classList.add("open");
+      setTimeout(() => notesAreaEl.focus(), 60);
+    }
+
+    function closeNotesModal() {
+      notesModalEl.classList.remove("open");
+    }
+
+    function saveNotes() {
+      const value = notesAreaEl.value.trim();
+      setSavedNotes(value);
+      updateNotesPreview();
+      notesSavedMsgEl.textContent = value ? "Notes saved in memory." : "Empty note saved.";
+    }
+
+    function deleteNotes() {
+      clearSavedNotes();
+      notesAreaEl.value = "";
+      updateNotesPreview();
+      notesSavedMsgEl.textContent = "Notes deleted.";
+    }
+
+    // ─── DRAGGABLE NOTES TRIGGER ───
+    (function initDrag() {
+      const el = notesTriggerEl;
+      let dragging = false;
+      let startX, startY, origLeft, origTop;
+      let didMove = false;
+
+      function getPos() {
+        const rect = el.getBoundingClientRect();
+        return { left: rect.left, top: rect.top };
+      }
+
+      function applyPos(left, top) {
+        const W = window.innerWidth;
+        const H = window.innerHeight;
+        const w = el.offsetWidth;
+        const h = el.offsetHeight;
+        left = Math.max(8, Math.min(W - w - 8, left));
+        top  = Math.max(8, Math.min(H - h - 8, top));
+        el.style.right  = "auto";
+        el.style.bottom = "auto";
+        el.style.left   = left + "px";
+        el.style.top    = top  + "px";
+      }
+
+      function onPointerDown(e) {
+        // only left button / single touch
+        if (e.button && e.button !== 0) return;
+        dragging = true;
+        didMove  = false;
+        const pos = getPos();
+        origLeft = pos.left;
+        origTop  = pos.top;
+        startX   = e.clientX ?? e.touches?.[0]?.clientX;
+        startY   = e.clientY ?? e.touches?.[0]?.clientY;
+        el.classList.add("dragging");
+        e.preventDefault();
+      }
+
+      function onPointerMove(e) {
+        if (!dragging) return;
+        const cx = e.clientX ?? e.touches?.[0]?.clientX;
+        const cy = e.clientY ?? e.touches?.[0]?.clientY;
+        const dx = cx - startX;
+        const dy = cy - startY;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) didMove = true;
+        applyPos(origLeft + dx, origTop + dy);
+      }
+
+      function onPointerUp(e) {
+        if (!dragging) return;
+        dragging = false;
+        el.classList.remove("dragging");
+        if (!didMove) {
+          // It was a tap/click — open the modal
+          openNotesModal();
+        }
+      }
+
+      // Mouse
+      el.addEventListener("mousedown",  onPointerDown, { passive: false });
+      window.addEventListener("mousemove", onPointerMove);
+      window.addEventListener("mouseup",   onPointerUp);
+
+      // Touch
+      el.addEventListener("touchstart", (e) => {
+        onPointerDown({ button: 0, clientX: e.touches[0].clientX, clientY: e.touches[0].clientY, preventDefault: () => e.preventDefault() });
+      }, { passive: false });
+      window.addEventListener("touchmove", (e) => {
+        onPointerMove({ clientX: e.touches[0].clientX, clientY: e.touches[0].clientY });
+      });
+      window.addEventListener("touchend", onPointerUp);
+    })();
+
+    function rotateQuote() {
+      const quoteBar = document.getElementById("quoteBar");
+      quoteBar.textContent = quotes[Math.floor(Math.random() * quotes.length)];
+    }
+
+    function activateScreen(n) {
+      document.querySelectorAll(".screen").forEach((s, i) => {
+        s.classList.remove("active", "exit-up");
+        if (i + 1 < n) s.classList.add("exit-up");
+      });
+      document.getElementById("screen" + n).classList.add("active");
+      [1, 2, 3].forEach(i => {
+        document.getElementById("dot" + i).classList.toggle("active", i <= n);
+      });
+      rotateQuote();
+    }
+
+    function goBack(to) {
+      if (to !== 3) pauseTimer();
+      activateScreen(to);
+    }
+
+    function selectSession(card) {
+      document.querySelectorAll(".session-card").forEach(c => c.classList.remove("selected"));
+      card.classList.add("selected");
+      selectedMode = card.dataset.mode;
+      document.getElementById("nextBtn1").disabled = false;
+    }
+
+    function goToScreen2() {
+      if (!selectedMode) return;
+      activateScreen(2);
+    }
+
+    function selectDuration(el) {
+      document.querySelectorAll(".dur-btn").forEach(b => b.classList.remove("selected"));
+      el.classList.add("selected");
+      selectedMins = parseInt(el.dataset.mins, 10);
+      document.getElementById("durInfoEmoji").textContent = el.dataset.emoji;
+      document.getElementById("durInfoText").textContent = durMessages[selectedMins] || "Your custom session is ready.";
+      document.getElementById("nextBtn2").disabled = false;
+    }
+
+    function goToScreen3() {
+      if (!selectedMins) return;
+
+      const modeNames = {
+        "deep-focus": "Deep Focus",
+        "pomodoro": "Pomodoro Sprint",
+        "exam": "Exam Prep",
+        "recovery": "Recovery"
+      };
+
+      selectedModeLabel = modeNames[selectedMode] || "Study";
+      totalSeconds = selectedMins * 60;
+      currentSeconds = totalSeconds;
+      isRunning = false;
+      stressPercent = selectedMode === "recovery" ? 32 : 50;
+
+      document.getElementById("sessionLabelDisplay").textContent = selectedModeLabel + " \u00B7 " + selectedMins + " min";
+      updateCountdownDisplay();
+      updateClockHands();
+      updateProgress();
+      refreshBio();
+      updateToggleBtn();
+      updateSessionMedia();
+
+      activateScreen(3);
+      startGearAnimation();
+    }
+
+    function updateClockHands() {
+      const elapsed = totalSeconds - currentSeconds;
+      const minuteAngle = totalSeconds ? (elapsed / totalSeconds) * 360 : 0;
+      const hourAngle = totalSeconds ? (elapsed / totalSeconds) * 120 : 0;
+      const secondAngle = (elapsed % 60) * 6;
+      document.getElementById("minuteHand").style.transform = "translateX(-50%) rotate(" + minuteAngle + "deg)";
+      document.getElementById("hourHand").style.transform   = "translateX(-50%) rotate(" + hourAngle   + "deg)";
+      document.getElementById("secondHand").style.transform = "translateX(-50%) rotate(" + secondAngle + "deg)";
+    }
+
+    function updateProgress() {
+      const ratio = totalSeconds ? currentSeconds / totalSeconds : 1;
+      const offset = circumference * (1 - ratio);
+      document.getElementById("progressArc").style.strokeDashoffset = offset;
+    }
+
+    function formatTime(secs) {
+      const m = Math.floor(secs / 60).toString().padStart(2, "0");
+      const s = (secs % 60).toString().padStart(2, "0");
+      return m + ":" + s;
+    }
+
+    function updateCountdownDisplay() {
+      const time = formatTime(currentSeconds);
+      document.getElementById("countdownDisplay").textContent = time;
+      document.getElementById("clockUnderTimer").textContent = time;
+    }
+
+    function refreshBio() {
+      const sp = Math.min(100, Math.max(0, Math.floor(stressPercent)));
+      document.getElementById("stressVal").textContent = sp + "%";
+      document.getElementById("stressFill").style.width = sp + "%";
+
+      const bpm = Math.min(140, Math.max(52, Math.floor(55 + (sp / 100) * 80)));
+      const hrv = Math.min(72, Math.max(22, Math.floor(70 - (sp / 100) * 45)));
+      document.getElementById("bpmStat").textContent = bpm + " bpm";
+      document.getElementById("hrvStat").textContent = hrv + " ms";
+
+      let coach = "Study";
+      if (sp >= 80) coach = "Immediate Break";
+      else if (sp >= 70) coach = "Recovery";
+      else if (sp >= 55) coach = "Moderate Study";
+      else if (selectedMode === "recovery") coach = sp > 35 ? "Light Recovery" : "Return to Study";
+      else coach = "Deep Focus";
+      document.getElementById("coachStat").textContent = coach;
+    }
+
+    function tickStress() {
+      if (!isRunning) return;
+      const isRecovery = selectedMode === "recovery";
+      let delta = isRecovery ? (stressPercent > 50 ? -0.35 : -0.15) : 0.14 + (Math.random() - 0.5) * 1.1;
+      if (!isRecovery && currentSeconds < 180 && currentSeconds > 0) delta += 0.1;
+      stressPercent = Math.min(100, Math.max(0, stressPercent + delta));
+      refreshBio();
+    }
+
+    function unlockAudio() {
+      audioUnlocked = true;
+    }
+
+    function stopCelebration() {
+      celebrationAudio.pause();
+      celebrationAudio.currentTime = 0;
+    }
+
+    function stopWhiteNoise() {
+      whiteNoiseAudio.pause();
+      whiteNoiseAudio.currentTime = 0;
+    }
+
+    async function playWhiteNoise(forceRestart = false) {
+      if (!audioUnlocked || !isRunning || currentSeconds <= 0 || !whiteNoiseToggleEl.checked) return;
+      try {
+        if (forceRestart) {
+          whiteNoiseAudio.pause();
+          whiteNoiseAudio.currentTime = 0;
+        }
+        await whiteNoiseAudio.play();
+      } catch (err) {
+        mediaStatusEl.textContent = "wn.mp3 could not be played. Click Start first, then turn White Noise on.";
+      }
+    }
+
+    function showMedia(src, altText, statusText) {
+      if (!src) {
+        hideMedia("Matching image/GIF file was not found in this folder.");
+        return;
+      }
+      sessionMediaEl.hidden = false;
+      sessionMediaEl.src = src + "?v=" + Date.now();
+      sessionMediaEl.alt = altText;
+      mediaPlaceholderEl.hidden = true;
+      mediaStatusEl.textContent = statusText;
+    }
+
+    function hideMedia(statusText) {
+      sessionMediaEl.hidden = true;
+      sessionMediaEl.removeAttribute("src");
+      sessionMediaEl.alt = "";
+      mediaPlaceholderEl.hidden = false;
+      mediaStatusEl.textContent = statusText;
+    }
+
+    function updateSessionMedia() {
+      if (currentSeconds <= 0 && totalSeconds > 0) {
+        showMedia(completeSrc, "Session complete", "Timer finished. Showing completion animation.");
+        return;
+      }
+
+      if (isRunning) {
+        if (selectedMode === "recovery") {
+          showMedia(recoverySrc, "Recovery session", "Recovery session is active. Calm visual is showing.");
+        } else {
+          showMedia(studySrc, "Study session", "Study timer is active. Focus visual is showing.");
+        }
+        return;
+      }
+
+      showMedia(defaultSrc, "Default visual", "Default image is shown before the session starts or when paused.");
+    }
+
+    function finishTimer() {
+      pauseTimer(false);
+      currentSeconds = 0;
+      updateCountdownDisplay();
+      updateClockHands();
+      updateProgress();
+      updateToggleBtn();
+      updateSessionMedia();
+      if (audioUnlocked) {
+        stopCelebration();
+        celebrationAudio.play().catch(() => {});
+      }
+    }
+
+    function toggleTimer() {
+      unlockAudio();
+      if (currentSeconds <= 0) {
+        currentSeconds = totalSeconds;
+        updateCountdownDisplay();
+        updateProgress();
+        updateClockHands();
+        updateSessionMedia();
+      }
+      if (isRunning) pauseTimer();
+      else startTimer();
+    }
+
+    function startTimer() {
+      unlockAudio();
+      isRunning = true;
+      stopCelebration();
+      updateToggleBtn();
+      updateSessionMedia();
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (!isRunning) return;
+        if (currentSeconds <= 0) {
+          finishTimer();
+          return;
+        }
+        currentSeconds--;
+        tickStress();
+        updateCountdownDisplay();
+        updateClockHands();
+        updateProgress();
+        updateSessionMedia();
+        if (currentSeconds <= 0) finishTimer();
+      }, 1000);
+
+      if (whiteNoiseToggleEl.checked) playWhiteNoise(true);
+    }
+
+    function pauseTimer(updateMedia = true) {
+      isRunning = false;
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      stopWhiteNoise();
+      updateToggleBtn();
+      if (updateMedia) updateSessionMedia();
+    }
+
+    function resetTimer() {
+      unlockAudio();
+      pauseTimer(false);
+      currentSeconds = totalSeconds;
+      stressPercent = selectedMode === "recovery" ? 32 : 50;
+      stopCelebration();
+      stopWhiteNoise();
+      updateCountdownDisplay();
+      updateClockHands();
+      updateProgress();
+      refreshBio();
+      updateToggleBtn();
+      updateSessionMedia();
+    }
+
+    function updateToggleBtn() {
+      const btn = document.getElementById("mainToggle");
+      const dot = document.getElementById("modeDot");
+      const status = document.getElementById("modeStatus");
+      if (isRunning) {
+        btn.textContent = "\u23F8 Pause";
+        dot.classList.remove("paused");
+        status.textContent = "Session active";
+      } else if (currentSeconds <= 0 && totalSeconds > 0) {
+        btn.textContent = "\u21BA Restart";
+        dot.classList.add("paused");
+        status.textContent = "Session complete";
+      } else {
+        btn.textContent = "\u25B6 Start";
+        dot.classList.add("paused");
+        status.textContent = "Ready to begin";
+      }
+    }
+
+    function startGearAnimation() {
+      if (animFrame) cancelAnimationFrame(animFrame);
+      function animate(ts) {
+        if (!lastGearTime) lastGearTime = ts;
+        const dt = ts - lastGearTime;
+        lastGearTime = ts;
+        const speed = isRunning ? 0.03 : 0.008;
+        gearAngle1 = (gearAngle1 + speed * dt) % 360;
+        gearAngle2 = (gearAngle2 - speed * dt * 0.7) % 360;
+        const g1 = document.getElementById("gearLeft");
+        const g2 = document.getElementById("gearRight");
+        if (g1) g1.setAttribute("transform", "translate(148,175) rotate(" + gearAngle1 + ")");
+        if (g2) g2.setAttribute("transform", "translate(210,183) rotate(" + gearAngle2 + ")");
+        animFrame = requestAnimationFrame(animate);
+      }
+      animFrame = requestAnimationFrame(animate);
+    }
+
+    whiteNoiseToggleEl.addEventListener("change", async () => {
+      unlockAudio();
+      if (whiteNoiseToggleEl.checked && isRunning && currentSeconds > 0) {
+        await playWhiteNoise(true);
+      } else {
+        stopWhiteNoise();
+      }
+    });
+
+    sessionMediaEl.addEventListener("error", () => {
+      sessionMediaEl.hidden = true;
+      mediaPlaceholderEl.hidden = false;
+      mediaStatusEl.textContent = "The matching image/GIF file could not be found. Check default.jpeg, study.gif, recovery.jpg, and complete.gif.";
+    });
+
+    celebrationAudio.addEventListener("error", () => {
+      mediaStatusEl.textContent = "Completion visual still works, but celeb.mp3 could not be loaded.";
+    });
+
+    whiteNoiseAudio.addEventListener("error", () => {
+      whiteNoiseToggleEl.checked = false;
+      mediaStatusEl.textContent = "White-noise toggle is available, but wn.mp3 could not be loaded.";
+    });
+
+    notesCloseEl.addEventListener("click", closeNotesModal);
+    saveNotesBtnEl.addEventListener("click", saveNotes);
+    deleteNotesBtnEl.addEventListener("click", deleteNotes);
+
+    notesModalEl.addEventListener("click", (event) => {
+      if (event.target === notesModalEl) closeNotesModal();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && notesModalEl.classList.contains("open")) {
+        closeNotesModal();
+      }
+    });
+
+    setInterval(() => {
+      if (!isRunning) {
+        const drift = (50 - stressPercent) * 0.01 + (Math.random() - 0.5) * 0.5;
+        stressPercent = Math.min(100, Math.max(0, stressPercent + drift));
+        if (document.getElementById("screen3").classList.contains("active")) refreshBio();
+      }
+    }, 2500);
+
+    setInterval(rotateQuote, 5000);
+    rotateQuote();
+    updateCountdownDisplay();
+    updateNotesPreview();
+    initAssets();
+  </script>
+</body>
+</html> 
